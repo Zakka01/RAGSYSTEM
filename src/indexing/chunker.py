@@ -134,7 +134,6 @@ class CodeChunker:
             [content],
             metadatas=[{"file_path": file}]
         )
-        print("documents generated")
 
         for doc in documents:
             start_idx = doc.metadata["start_index"]

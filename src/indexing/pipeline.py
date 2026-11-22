@@ -8,7 +8,7 @@ class Pipeline:
         self.max_chunk_size = max_chunk_size
         self.py_files = []
         self.md_files = []
-        self.root_dir = "data/raw/vllm-0.10.1/docs/api"
+        self.root_dir = "data/raw/vllm-0.10.1"
 
 
 
@@ -23,7 +23,6 @@ class Pipeline:
         markdown_chunker.prepare_documents()
         code_chunker.prepare_documents()
 
-        print(markdown_chunker.documents)
 
 
     def load_files(self) -> None:
