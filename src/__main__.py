@@ -1,5 +1,5 @@
-import fire
 from src.main.main import index
+import fire
 
 if __name__ == "__main__":
         fire.Fire({
