@@ -5,8 +5,8 @@ if __name__ == "__main__":
         fire.Fire({
         "index": index,
         # "search": search,
-        # "search_dataset": search_dataset,
-        # "answer": answer,
+        # "search_dataset": "answer": answer, search_dataset,
+        #
         # "answer_dataset": answer_dataset,
         # "evaluate": evaluate
     })
