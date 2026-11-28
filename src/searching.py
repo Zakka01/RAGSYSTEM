@@ -1,0 +1,155 @@
+import json, re, os
+from src.models.config import SearchParams,MinimalSource, \
+                              MinimalSearchResults, StudentSearchResults, \
+                              RagDataset, UnansweredQuestion, AnsweredQuestion
+
+
+class Searching:
+
+    def __init__(self, query: str, top_k: int):
+        self.config = SearchParams(query=query, top_k=top_k)
+
+        self.indexed_data = {}
+        self.filepath = "./data/processed/results_indexed_docs.json"
+
+        self.k1 = 1.2
+        self.b = 0.75
+
+        self.documents_scores = []
+
+
+    def get_indexed_data(self) -> dict:
+        try:
+            with open(self.filepath, "r", encoding="utf-8") as f:
+                self.indexed_data = json.load(f)
+        except Exception as err:
+            print(f"ERROR: {err}")
+
+
+    def tokenize(self, chunk: str) -> list[str]:
+        return re.findall(
+            r"[a-zA-Z_][a-zA-Z0-9_]*(?:\.[a-zA-Z_][a-zA-Z0-9_]*)*|[0-9]+(?:\.[0-9]+)?",
+            chunk.lower()
+        )
+
+
+    def calculate_document_score_bm25(self,
+                                      term_frequency: float,
+                                      term_idf: float,
+                                      avg_docs_length: float,
+                                      doc_length: int) -> float | int:
+
+        score = term_idf * ((term_frequency * (self.k1 + 1)) / (term_frequency + self.k1 * (1 - self.b + self.b * (doc_length / avg_docs_length))))
+        return score
+
+
+    def ranking_documents(self):
+        self.documents_scores = sorted(self.documents_scores, key=lambda doc: doc["score"], reverse=True)
+        top_docs = self.documents_scores[:self.config.top_k]
+        filtered_top_docs = []
+
+        for doc in top_docs:
+            filtered_top_docs.append({
+                "file_path": doc["file_path"],
+                "first_character_index": doc["first_character_index"],
+                "last_character_index": doc["last_character_index"]
+            })
+
+        return filtered_top_docs
+
+
+    def simulate(self) -> list:
+        self.get_indexed_data()
+
+        tokenized_query = self.tokenize(self.config.query)
+        documents_statics = self.indexed_data.get("documents_statics", [])
+        vocabs = self.indexed_data.get("vocab_statics", {})
+        global_statics = self.indexed_data.get("global_statics", {})
+        avg_docs_length = global_statics.get("avg_docs_length", 0)
+
+        for doc in documents_statics:
+            total_doc_scores = []
+            for term in tokenized_query:
+                term_frequency = doc["TF_each_word"].get(term, 0)
+                idf = vocabs.get(term, {}).get("idf", 0)
+                score = self.calculate_document_score_bm25(term_frequency, idf, avg_docs_length, doc["document_length"])
+                total_doc_scores.append(score)
+
+            self.documents_scores.append({
+                "file_path": doc["metadata"]["file_path"],
+                "first_character_index": doc["metadata"]["first_character_index"],
+                "last_character_index": doc["metadata"]["last_character_index"],
+                "score": sum(total_doc_scores)
+            })
+
+        top_docs = self.ranking_documents()
+        return top_docs
+
+
+
+
+
+class DatasetSearching:
+
+    def __init__(self, dataset_path: str, top_k: int, save_directory: str):
+        self.dataset_path = dataset_path
+        self.top_k = top_k
+        self.save_directory = save_directory
+
+
+    def load_dataset(self) -> dict:
+        with open(self.dataset_path, "r", encoding="utf-8") as f:
+            dataset = json.load(f)
+
+        return dataset
+
+
+    def simulate(self) -> None:
+        try:
+            dataset = self.load_dataset()
+            rag_questions = dataset["rag_questions"]
+
+            valid_dataset = RagDataset(rag_questions=rag_questions)
+            dataset_search_results = []
+
+            for query in valid_dataset.rag_questions:
+                question_id = query.question_id
+                question = query.question
+
+                search_engine = Searching(question, self.top_k)
+                top_docs = search_engine.simulate()
+
+                retrieved_srcs = []
+                for doc in top_docs:
+                    valid_doc = MinimalSource(
+                        file_path=doc["file_path"],
+                        first_character_index=doc["first_character_index"],
+                        last_character_index=doc["last_character_index"]
+                    )
+                    retrieved_srcs.append(valid_doc)
+
+                valid_search_results = MinimalSearchResults(
+                    question_id=question_id,
+                    question=question,
+                    retrieved_sources=retrieved_srcs
+                )
+                dataset_search_results.append(valid_search_results)
+
+            student_search_results = StudentSearchResults(
+                search_results=dataset_search_results,
+                k=self.top_k
+            )
+
+            final = student_search_results.model_dump()
+
+            os.makedirs(self.save_directory, exist_ok=True)
+            file_name = os.path.basename(self.dataset_path)
+            file_path = os.path.join(self.save_directory, file_name)
+
+            with open(file_path, "w", encoding="utf-8") as f:
+                json.dump(final, f, indent=2)
+                print(f"Result Saved to {file_path}")
+
+        except Exception as err:
+            print(f"ERROR: {err}")
+        
