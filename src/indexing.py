@@ -118,56 +118,45 @@ class CodeChunker:
             self.initv_docs.append(doc)
 
 
-    def merge_small_docs(self, file):
+    def merge_small_docs(self, file, content):
         saved_chunk = ""
         first_index = None
         last_index = None
 
         for doc in self.initv_docs:
-
-            chunk = doc.page_content
             start = doc.metadata["first_character_index"]
             end = doc.metadata["last_character_index"]
 
-            candidate = saved_chunk + ("\n" if saved_chunk else "") + chunk
+            if first_index is None:
+                first_index = start
+
+            candidate = content[first_index:end]
 
             if len(candidate) > self.config.max_chunk_size:
-
                 if saved_chunk:
-                    self.documents.append(
-                        Document(
-                            page_content=saved_chunk,
-                            metadata={
-                                "file_path": file,
-                                "first_character_index": first_index,
-                                "last_character_index": last_index,
-                            },
-                        )
-                    )
+                    self.documents.append(Document(
+                        page_content=saved_chunk,
+                        metadata={
+                            "file_path": file,
+                            "first_character_index": first_index,
+                            "last_character_index": last_index,
+                        }
+                    ))
 
-                saved_chunk = chunk
                 first_index = start
-                last_index = end
 
-            else:
-                # save chunk and its indexes
-                saved_chunk = candidate
-                if first_index is None:
-                    first_index = start
-                last_index = end
+            saved_chunk = content[first_index:end]
+            last_index = end
 
-        # Save the remaining chunk
         if saved_chunk:
-            self.documents.append(
-                Document(
-                    page_content=saved_chunk,
-                    metadata={
-                        "file_path": file,
-                        "first_character_index": first_index,
-                        "last_character_index": last_index,
-                    },
-                )
-            )
+            self.documents.append(Document(
+                page_content=saved_chunk,
+                metadata={
+                    "file_path": file,
+                    "first_character_index": first_index,
+                    "last_character_index": last_index,
+                }
+            ))
                
                 
     def get_lines_offsets(self, content) -> list:
@@ -213,7 +202,7 @@ class CodeChunker:
         for node in tree.body:
             self.process_node(node, content, line_offsets, file)
 
-        self.merge_small_docs(file)
+        self.merge_small_docs(file, content)
 
 
     def prepare_documents(self) -> None:
@@ -364,31 +353,38 @@ class IndexingPipeline:
                 markdown_chunker.documents + code_chunker.documents
             )
 
-            #calculation statics for each doc
             for doc in self.documents:
-                # tokenize the chunk ( pieces )
-                if (doc.metadata["file_path"]).endswith(".md"):
-                    pieces = self.tokenize_md_chunk(doc.page_content)
-                elif (doc.metadata["file_path"]).endswith(".py"):
-                    pieces = self.tokenize_py_chunk(doc.page_content)
+                actual = len(doc.page_content)
+                source = doc.metadata["last_character_index"] - doc.metadata["first_character_index"]
 
-                pieces = [piece.lower() for piece in pieces]
+                if actual != source:
+                    print("Actual:", actual, "Source:", source)
 
-                # statics about each doc & terms frequency (TF)
-                self.get_documents_statics(doc, pieces)
+            # #calculation statics for each doc
+            # for doc in self.documents:
+            #     # tokenize the chunk ( pieces )
+            #     if (doc.metadata["file_path"]).endswith(".md"):
+            #         pieces = self.tokenize_md_chunk(doc.page_content)
+            #     elif (doc.metadata["file_path"]).endswith(".py"):
+            #         pieces = self.tokenize_py_chunk(doc.page_content)
 
-                #calculate document frequency (DF) 
-                self.calculate_document_frequency(doc, pieces)
+            #     pieces = [piece.lower() for piece in pieces]
 
-            # calcute inverse document frequency (IDF)
-            for term in self.vocab_statics:
-                self.calculate_inverse_df(term)
+            #     # statics about each doc & terms frequency (TF)
+            #     self.get_documents_statics(doc, pieces)
 
-            # docs length and average 
-            self.get_global_length_statics()
+            #     #calculate document frequency (DF) 
+            #     self.calculate_document_frequency(doc, pieces)
 
-            # save indexed data To /data/processed
-            self.save_data()
+            # # calcute inverse document frequency (IDF)
+            # for term in self.vocab_statics:
+            #     self.calculate_inverse_df(term)
+
+            # # docs length and average 
+            # self.get_global_length_statics()
+
+            # # save indexed data To /data/processed
+            # self.save_data()
 
         except Exception as err:
             print(f"ERROR: {err}")
