@@ -86,137 +86,229 @@ class MarkdownChunker:
 
 
 
+# class CodeChunker:
+
+#     def __init__(self, config: IndexConfig, py_files: list) -> None:
+#         self.config: IndexConfig = config
+#         self.files: list = py_files
+#         self.documents: list = []
+#         self.initv_docs = []
+
+#         self.python_code_splitter: PythonCodeTextSplitter = PythonCodeTextSplitter(
+#             chunk_size=config.max_chunk_size,
+#             chunk_overlap=0,
+#             add_start_index=True
+#         )
+
+
+#     def fallback_splitter(self, long_chunk, file, first_index):
+#         documents = self.python_code_splitter.create_documents(
+#             [long_chunk],
+#             metadatas=[{"file_path": file}]
+#         )
+
+#         for doc in documents:
+#             start_idx = first_index + doc.metadata["start_index"]
+#             end_idx = start_idx + len(doc.page_content)
+#             doc.metadata = {
+#                 "file_path": file,
+#                 "first_character_index": start_idx,
+#                 "last_character_index": end_idx
+#             }
+#             self.initv_docs.append(doc)
+
+
+#     def merge_small_docs(self, file, content):
+#         saved_chunk = ""
+#         first_index = None
+#         last_index = None
+
+#         for doc in self.initv_docs:
+#             start = doc.metadata["first_character_index"]
+#             end = doc.metadata["last_character_index"]
+
+#             if first_index is None:
+#                 first_index = start
+
+#             candidate = content[first_index:end]
+
+#             if len(candidate) > self.config.max_chunk_size:
+#                 if saved_chunk:
+#                     self.documents.append(Document(
+#                         page_content=saved_chunk,
+#                         metadata={
+#                             "file_path": file,
+#                             "first_character_index": first_index,
+#                             "last_character_index": last_index,
+#                         }
+#                     ))
+
+#                 first_index = start
+
+#             saved_chunk = content[first_index:end]
+#             last_index = end
+
+#         if saved_chunk:
+#             self.documents.append(Document(
+#                 page_content=saved_chunk,
+#                 metadata={
+#                     "file_path": file,
+#                     "first_character_index": first_index,
+#                     "last_character_index": last_index,
+#                 }
+#             ))
+               
+                
+#     def get_lines_offsets(self, content) -> list:
+#         lines = content.splitlines(keepends=True)
+
+#         line_offsets = []
+#         current_offset = 0
+
+#         for line in lines:
+#             line_offsets.append(current_offset)
+#             current_offset += len(line)
+
+#         return line_offsets
+
+
+#     def process_node(self, node, content, line_offsets, file) -> None:
+#         chunk = ast.get_source_segment(content, node)
+
+#         first_index = line_offsets[node.lineno - 1] + node.col_offset
+#         end_index = first_index + len(chunk)
+#         metadata = {
+#             "file_path": file,
+#             "first_character_index": first_index,
+#             "last_character_index": end_index,
+#         }
+
+#         if len(chunk) <= self.config.max_chunk_size:
+#             self.initv_docs.append(Document(page_content=chunk, metadata=metadata))
+#             return
+
+#         # fallback splitter 
+#         self.fallback_splitter(
+#             long_chunk=chunk,
+#             file=file,
+#             first_index=first_index
+#         )
+
+
+#     def extract_code(self, file: str, content: str):
+#         tree = ast.parse(content)
+#         line_offsets = self.get_lines_offsets(content)
+
+#         for node in tree.body:
+#             self.process_node(node, content, line_offsets, file)
+
+#         self.merge_small_docs(file, content)
+
+
+#     def prepare_documents(self) -> None:
+#         try:
+
+#             for file in self.files:
+#                 with open(file, "r") as f:
+#                     content = f.read()
+#                     self.extract_code(file, content)
+#                     self.initv_docs = []
+
+#         except Exception as err:
+#             print(f"ERROR: {err}")
+
+
 class CodeChunker:
 
     def __init__(self, config: IndexConfig, py_files: list) -> None:
         self.config: IndexConfig = config
         self.files: list = py_files
         self.documents: list = []
-        self.initv_docs = []
-
-        self.python_code_splitter: PythonCodeTextSplitter = PythonCodeTextSplitter(
-            chunk_size=config.max_chunk_size,
-            chunk_overlap=0,
+        self.code_splitter: PythonCodeTextSplitter = PythonCodeTextSplitter(
+            chunk_size=self.config.max_chunk_size,
+            chunk_overlap = 0,
             add_start_index=True
         )
 
 
-    def fallback_splitter(self, long_chunk, file, first_index):
-        documents = self.python_code_splitter.create_documents(
-            [long_chunk],
-            metadatas=[{"file_path": file}]
-        )
+    def slicing_fallback(self, doc: Document) -> None:
+        try:
+            content = doc.page_content
+            metadata = doc.metadata
+            orginal_start_index = metadata["start_index"]
+            file = metadata["file_path"]
 
-        for doc in documents:
-            start_idx = first_index + doc.metadata["start_index"]
-            end_idx = start_idx + len(doc.page_content)
-            doc.metadata = {
-                "file_path": file,
-                "first_character_index": start_idx,
-                "last_character_index": end_idx
-            }
-            self.initv_docs.append(doc)
+            for i in range(0, len(content), self.config.max_chunk_size):
+                part = content[i:i + self.config.max_chunk_size]
 
+                new_start_index = orginal_start_index + i
+                new_end_index = new_start_index + len(part)
 
-    def merge_small_docs(self, file, content):
-        saved_chunk = ""
-        first_index = None
-        last_index = None
-
-        for doc in self.initv_docs:
-            start = doc.metadata["first_character_index"]
-            end = doc.metadata["last_character_index"]
-
-            if first_index is None:
-                first_index = start
-
-            candidate = content[first_index:end]
-
-            if len(candidate) > self.config.max_chunk_size:
-                if saved_chunk:
-                    self.documents.append(Document(
-                        page_content=saved_chunk,
-                        metadata={
-                            "file_path": file,
-                            "first_character_index": first_index,
-                            "last_character_index": last_index,
-                        }
-                    ))
-
-                first_index = start
-
-            saved_chunk = content[first_index:end]
-            last_index = end
-
-        if saved_chunk:
-            self.documents.append(Document(
-                page_content=saved_chunk,
-                metadata={
+                new_metadata = {
                     "file_path": file,
-                    "first_character_index": first_index,
-                    "last_character_index": last_index,
+                    "first_character_index": new_start_index,
+                    "last_character_index": new_end_index,
                 }
-            ))
-               
-                
-    def get_lines_offsets(self, content) -> list:
-        lines = content.splitlines(keepends=True)
 
-        line_offsets = []
-        current_offset = 0
+                new_doc = Document(
+                    page_content=part,
+                    metadata=new_metadata
+                )
 
-        for line in lines:
-            line_offsets.append(current_offset)
-            current_offset += len(line)
-
-        return line_offsets
-
-
-    def process_node(self, node, content, line_offsets, file) -> None:
-        chunk = ast.get_source_segment(content, node)
-
-        first_index = line_offsets[node.lineno - 1] + node.col_offset
-        end_index = first_index + len(chunk)
-        metadata = {
-            "file_path": file,
-            "first_character_index": first_index,
-            "last_character_index": end_index,
-        }
-
-        if len(chunk) <= self.config.max_chunk_size:
-            self.initv_docs.append(Document(page_content=chunk, metadata=metadata))
-            return
-
-        # fallback splitter 
-        self.fallback_splitter(
-            long_chunk=chunk,
-            file=file,
-            first_index=first_index
-        )
-
-
-    def extract_code(self, file: str, content: str):
-        tree = ast.parse(content)
-        line_offsets = self.get_lines_offsets(content)
-
-        for node in tree.body:
-            self.process_node(node, content, line_offsets, file)
-
-        self.merge_small_docs(file, content)
+                self.documents.append(new_doc)
+        except Exception as err:
+            print(f"ERROR: {err}")
 
 
     def prepare_documents(self) -> None:
         try:
-
             for file in self.files:
                 with open(file, "r") as f:
                     content = f.read()
-                    self.extract_code(file, content)
-                    self.initv_docs = []
+                    self.split(file, content)
+        except Exception as err:
+            print(f"ERROR: {err}")
+
+        self.validate_documents()
+
+
+    def split(self, file: str, content: str):
+        try:
+            documents = self.code_splitter.create_documents(
+                [content],
+                metadatas=[{"file_path": file}]
+            )
+
+            for doc in documents:
+                start_idx = doc.metadata["start_index"]
+                end_idx = start_idx + len(doc.page_content)
+
+                doc.metadata = {
+                    "file_path": file,
+                    "first_character_index": start_idx,
+                    "last_character_index": end_idx
+                }
+                self.documents.append(doc)
 
         except Exception as err:
             print(f"ERROR: {err}")
 
+
+    def validate_documents(self) -> None:
+        try:
+
+            docs = self.documents.copy()
+            for doc in docs:
+
+                if len(doc.page_content) > self.config.max_chunk_size:
+                    self.slicing_fallback(doc)
+                    self.documents.remove(doc)
+
+                elif doc.page_content.strip() == "":
+                    self.documents.remove(doc)
+
+        except Exception as err:
+            print(f"ERROR: {err}")
 
 
 class IndexingPipeline:
@@ -352,13 +444,6 @@ class IndexingPipeline:
             self.documents = (
                 markdown_chunker.documents + code_chunker.documents
             )
-
-            for doc in self.documents:
-                actual = len(doc.page_content)
-                source = doc.metadata["last_character_index"] - doc.metadata["first_character_index"]
-
-                if actual != source:
-                    print("Actual:", actual, "Source:", source)
 
             #calculation statics for each doc
             for doc in self.documents:
