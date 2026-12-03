@@ -1,7 +1,5 @@
 import json, re, os
-from src.models.config import SearchParams,MinimalSource, \
-                              MinimalSearchResults, StudentSearchResults, \
-                              RagDataset, UnansweredQuestion, AnsweredQuestion
+from src.models.config import SearchParams,MinimalSource, MinimalSearchResults, StudentSearchResults, RagDataset
 
 
 class Searching:
@@ -21,7 +19,7 @@ class Searching:
     def get_indexed_data(self) -> dict:
         try:
             with open(self.filepath, "r", encoding="utf-8") as f:
-                self.indexed_data = json.load(f)
+                return json.load(f)
         except Exception as err:
             print(f"ERROR: {err}")
 
@@ -51,6 +49,7 @@ class Searching:
         for doc in top_docs:
             filtered_top_docs.append({
                 "file_path": doc["file_path"],
+                "content": doc["document"],
                 "first_character_index": doc["first_character_index"],
                 "last_character_index": doc["last_character_index"]
             })
@@ -59,9 +58,12 @@ class Searching:
 
 
     def simulate(self) -> list:
-        self.get_indexed_data()
+        self.indexed_data = self.get_indexed_data()
 
         tokenized_query = self.tokenize(self.config.query)
+
+        print("\n", tokenized_query, "\n")
+
         documents_statics = self.indexed_data.get("documents_statics", [])
         vocabs = self.indexed_data.get("vocab_statics", {})
         global_statics = self.indexed_data.get("global_statics", {})
@@ -77,6 +79,7 @@ class Searching:
 
             self.documents_scores.append({
                 "file_path": doc["metadata"]["file_path"],
+                "document": doc["document"],
                 "first_character_index": doc["metadata"]["first_character_index"],
                 "last_character_index": doc["metadata"]["last_character_index"],
                 "score": sum(total_doc_scores)
@@ -84,8 +87,6 @@ class Searching:
 
         top_docs = self.ranking_documents()
         return top_docs
-
-
 
 
 
@@ -106,6 +107,8 @@ class DatasetSearching:
 
     def simulate(self) -> None:
         try:
+            self.documents_scores = []
+
             dataset = self.load_dataset()
             rag_questions = dataset["rag_questions"]
 
