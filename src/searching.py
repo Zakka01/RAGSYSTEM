@@ -25,10 +25,16 @@ class Searching:
 
 
     def tokenize(self, chunk: str) -> list[str]:
-        return re.findall(
+        terms = re.findall(
             r"[a-zA-Z_][a-zA-Z0-9_]*(?:\.[a-zA-Z_][a-zA-Z0-9_]*)*|[0-9]+(?:\.[0-9]+)?",
             chunk.lower()
         )
+
+        for piece in terms.copy():
+            if "." in piece or "_" in piece:
+                terms.extend(part for part in re.split(r"[._]", piece) if part)
+
+        return terms
 
 
     def calculate_document_score_bm25(self,
