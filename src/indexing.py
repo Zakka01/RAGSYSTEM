@@ -360,31 +360,31 @@ class IndexingPipeline:
                 if actual != source:
                     print("Actual:", actual, "Source:", source)
 
-            # #calculation statics for each doc
-            # for doc in self.documents:
-            #     # tokenize the chunk ( pieces )
-            #     if (doc.metadata["file_path"]).endswith(".md"):
-            #         pieces = self.tokenize_md_chunk(doc.page_content)
-            #     elif (doc.metadata["file_path"]).endswith(".py"):
-            #         pieces = self.tokenize_py_chunk(doc.page_content)
+            #calculation statics for each doc
+            for doc in self.documents:
+                # tokenize the chunk ( pieces )
+                if (doc.metadata["file_path"]).endswith(".md"):
+                    pieces = self.tokenize_md_chunk(doc.page_content)
+                elif (doc.metadata["file_path"]).endswith(".py"):
+                    pieces = self.tokenize_py_chunk(doc.page_content)
 
-            #     pieces = [piece.lower() for piece in pieces]
+                pieces = [piece.lower() for piece in pieces]
 
-            #     # statics about each doc & terms frequency (TF)
-            #     self.get_documents_statics(doc, pieces)
+                # statics about each doc & terms frequency (TF)
+                self.get_documents_statics(doc, pieces)
 
-            #     #calculate document frequency (DF) 
-            #     self.calculate_document_frequency(doc, pieces)
+                #calculate document frequency (DF) 
+                self.calculate_document_frequency(doc, pieces)
 
-            # # calcute inverse document frequency (IDF)
-            # for term in self.vocab_statics:
-            #     self.calculate_inverse_df(term)
+            # calcute inverse document frequency (IDF)
+            for term in self.vocab_statics:
+                self.calculate_inverse_df(term)
 
-            # # docs length and average 
-            # self.get_global_length_statics()
+            # docs length and average 
+            self.get_global_length_statics()
 
-            # # save indexed data To /data/processed
-            # self.save_data()
+            # save indexed data To /data/processed
+            self.save_data()
 
         except Exception as err:
             print(f"ERROR: {err}")

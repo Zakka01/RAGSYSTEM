@@ -16,9 +16,9 @@
       "question": "What are the default values for FP8_MIN and FP8_MAX constants in vLLM's triton_flash_attention module?",
       "retrieved_sources": [
         {
-          "file_path": "data/raw/vllm-0.10.1/tests/kernels/moe/test_triton_moe_ptpc_fp8.py",
-          "first_character_index": 3693,
-          "last_character_index": 5785
+          "file_path": "data/raw/vllm-0.10.1/vllm/model_executor/layers/quantization/utils/fp8_utils.py",
+          "first_character_index": 13918,
+          "last_character_index": 15661
         }
       ]
     },
@@ -38,9 +38,9 @@
       "question": "What's the default value of trust_remote_code in vLLM's LLM class constructor?",
       "retrieved_sources": [
         {
-          "file_path": "data/raw/vllm-0.10.1/vllm/model_executor/layers/fused_moe/config.py",
-          "first_character_index": 5069,
-          "last_character_index": 7031
+          "file_path": "data/raw/vllm-0.10.1/tests/v1/kv_connector/unit/test_shared_storage_connector.py",
+          "first_character_index": 107,
+          "last_character_index": 1860
         }
       ]
     },
@@ -60,9 +60,9 @@
       "question": "What conditions must be met for vLLM's ModelRunner to use CUDA graphs instead of the regular model?",
       "retrieved_sources": [
         {
-          "file_path": "data/raw/vllm-0.10.1/vllm/distributed/kv_transfer/kv_connector/v1/nixl_connector.py",
-          "first_character_index": 35703,
-          "last_character_index": 36987
+          "file_path": "data/raw/vllm-0.10.1/tests/kernels/attention/test_encoder_decoder_attn.py",
+          "first_character_index": 20342,
+          "last_character_index": 22080
         }
       ]
     },
@@ -126,9 +126,9 @@
       "question": "What types are supported as containers in vLLM's JSONTree type definition?",
       "retrieved_sources": [
         {
-          "file_path": "data/raw/vllm-0.10.1/examples/online_serving/openai_chat_completion_client_for_multimodal.py",
-          "first_character_index": 6211,
-          "last_character_index": 7995
+          "file_path": "data/raw/vllm-0.10.1/vllm/multimodal/inputs.py",
+          "first_character_index": 108,
+          "last_character_index": 2055
         }
       ]
     },
@@ -137,9 +137,9 @@
       "question": "What value does _MAX_IMAGE_SIZE use in vLLM's keye model for determining the image size with most features?",
       "retrieved_sources": [
         {
-          "file_path": "data/raw/vllm-0.10.1/docs/contributing/model/multimodal.md",
-          "first_character_index": 11962,
-          "last_character_index": 13516
+          "file_path": "data/raw/vllm-0.10.1/vllm/model_executor/models/keye.py",
+          "first_character_index": 37495,
+          "last_character_index": 39464
         }
       ]
     },
@@ -159,9 +159,9 @@
       "question": "What condition determines whether batch reordering is skipped in GPUModelRunner's update_batch_order method?",
       "retrieved_sources": [
         {
-          "file_path": "data/raw/vllm-0.10.1/vllm/attention/ops/triton_flash_attention.py",
-          "first_character_index": 14490,
-          "last_character_index": 16459
+          "file_path": "data/raw/vllm-0.10.1/vllm/benchmarks/datasets.py",
+          "first_character_index": 55011,
+          "last_character_index": 56517
         }
       ]
     },
@@ -182,8 +182,8 @@
       "retrieved_sources": [
         {
           "file_path": "data/raw/vllm-0.10.1/vllm/v1/core/kv_cache_coordinator.py",
-          "first_character_index": 11346,
-          "last_character_index": 13163
+          "first_character_index": 9664,
+          "last_character_index": 11336
         }
       ]
     },
@@ -203,9 +203,9 @@
       "question": "What is the default value of the z parameter in the selective_state_update function call in vLLM's mamba_mixer2.py?",
       "retrieved_sources": [
         {
-          "file_path": "data/raw/vllm-0.10.1/docs/features/tool_calling.md",
-          "first_character_index": 2232,
-          "last_character_index": 4126
+          "file_path": "data/raw/vllm-0.10.1/vllm/entrypoints/openai/tool_parsers/pythonic_tool_parser.py",
+          "first_character_index": 921,
+          "last_character_index": 2822
         }
       ]
     },
@@ -225,9 +225,9 @@
       "question": "What is the default value for min_dynamic_patch parameter in NemotronVL model initialization?",
       "retrieved_sources": [
         {
-          "file_path": "data/raw/vllm-0.10.1/vllm/entrypoints/openai/protocol.py",
-          "first_character_index": 72851,
-          "last_character_index": 74824
+          "file_path": "data/raw/vllm-0.10.1/tests/v1/logits_processors/test_custom_offline.py",
+          "first_character_index": 7359,
+          "last_character_index": 9290
         }
       ]
     },
@@ -236,9 +236,9 @@
       "question": "What exception is raised when pixel_values has incorrect number of channels in InternS1VisionEmbeddings forward method?",
       "retrieved_sources": [
         {
-          "file_path": "data/raw/vllm-0.10.1/vllm/model_executor/models/gemma3_mm.py",
-          "first_character_index": 2066,
-          "last_character_index": 2614
+          "file_path": "data/raw/vllm-0.10.1/vllm/entrypoints/launcher.py",
+          "first_character_index": 3637,
+          "last_character_index": 5280
         }
       ]
     },
@@ -258,9 +258,9 @@
       "question": "What are the input tensor shapes and types used in MiddleAllReduceRMSNormPattern's get_inputs method?",
       "retrieved_sources": [
         {
-          "file_path": "data/raw/vllm-0.10.1/vllm/model_executor/layers/quantization/utils/quant_utils.py",
-          "first_character_index": 107,
-          "last_character_index": 2474
+          "file_path": "data/raw/vllm-0.10.1/csrc/quantization/machete/Readme.md",
+          "first_character_index": 1289,
+          "last_character_index": 2671
         }
       ]
     },
@@ -270,8 +270,8 @@
       "retrieved_sources": [
         {
           "file_path": "data/raw/vllm-0.10.1/vllm/distributed/kv_transfer/kv_connector/factory.py",
-          "first_character_index": 548,
-          "last_character_index": 2199
+          "first_character_index": 2205,
+          "last_character_index": 3946
         }
       ]
     },
@@ -325,8 +325,8 @@
       "retrieved_sources": [
         {
           "file_path": "data/raw/vllm-0.10.1/docs/contributing/model/multimodal.md",
-          "first_character_index": 4538,
-          "last_character_index": 6192
+          "first_character_index": 2769,
+          "last_character_index": 4529
         }
       ]
     },
@@ -346,9 +346,9 @@
       "question": "What happens when min_dynamic_patch is None in InternVL's initialization?",
       "retrieved_sources": [
         {
-          "file_path": "data/raw/vllm-0.10.1/vllm/model_executor/models/interns1.py",
-          "first_character_index": 5199,
-          "last_character_index": 7131
+          "file_path": "data/raw/vllm-0.10.1/vllm/model_executor/models/internvl.py",
+          "first_character_index": 11874,
+          "last_character_index": 13759
         }
       ]
     },
@@ -368,9 +368,9 @@
       "question": "What are the default values for alpha and limit parameters in vLLM's SwiGLUOAI activation layer?",
       "retrieved_sources": [
         {
-          "file_path": "data/raw/vllm-0.10.1/vllm/model_executor/layers/fused_moe/fused_marlin_moe.py",
-          "first_character_index": 5589,
-          "last_character_index": 7092
+          "file_path": "data/raw/vllm-0.10.1/tests/kernels/core/test_activation.py",
+          "first_character_index": 3199,
+          "last_character_index": 4659
         }
       ]
     },
@@ -423,9 +423,9 @@
       "question": "What is the requires_grad value set for parameters in GPTQMarlin24's process_weights_after_loading method?",
       "retrieved_sources": [
         {
-          "file_path": "data/raw/vllm-0.10.1/vllm/model_executor/layers/quantization/compressed_tensors/schemes/compressed_tensors_w4a16_nvfp4.py",
-          "first_character_index": 2255,
-          "last_character_index": 3929
+          "file_path": "data/raw/vllm-0.10.1/vllm/model_executor/layers/quantization/fp8.py",
+          "first_character_index": 28517,
+          "last_character_index": 30267
         }
       ]
     },
@@ -467,9 +467,9 @@
       "question": "What does the usage property return in vLLM's KV cache manager?",
       "retrieved_sources": [
         {
-          "file_path": "data/raw/vllm-0.10.1/vllm/envs.py",
-          "first_character_index": 47586,
-          "last_character_index": 49419
+          "file_path": "data/raw/vllm-0.10.1/vllm/v1/kv_cache_interface.py",
+          "first_character_index": 6571,
+          "last_character_index": 7998
         }
       ]
     },
@@ -489,9 +489,9 @@
       "question": "What is the default value for the multimodal_embeddings parameter in the get_input_embeddings method of the Molmo model?",
       "retrieved_sources": [
         {
-          "file_path": "data/raw/vllm-0.10.1/vllm/config/__init__.py",
-          "first_character_index": 87917,
-          "last_character_index": 89525
+          "file_path": "data/raw/vllm-0.10.1/docs/contributing/model/multimodal.md",
+          "first_character_index": 2769,
+          "last_character_index": 4529
         }
       ]
     },
@@ -500,9 +500,9 @@
       "question": "What are the supported bit values for W4A16Sparse24 quantization in vLLM's compressed tensors?",
       "retrieved_sources": [
         {
-          "file_path": "data/raw/vllm-0.10.1/vllm/model_executor/layers/quantization/compressed_tensors/compressed_tensors.py",
-          "first_character_index": 31179,
-          "last_character_index": 32860
+          "file_path": "data/raw/vllm-0.10.1/vllm/model_executor/layers/quantization/compressed_tensors/schemes/compressed_tensors_w4a16_24.py",
+          "first_character_index": 108,
+          "last_character_index": 969
         }
       ]
     },
@@ -511,9 +511,9 @@
       "question": "What class does TritonScaledMMLinearKernel inherit from in vLLM's quantization kernels?",
       "retrieved_sources": [
         {
-          "file_path": "data/raw/vllm-0.10.1/vllm/model_executor/layers/quantization/kernels/scaled_mm/triton.py",
+          "file_path": "data/raw/vllm-0.10.1/vllm/model_executor/layers/quantization/kernels/scaled_mm/__init__.py",
           "first_character_index": 108,
-          "last_character_index": 1344
+          "last_character_index": 1166
         }
       ]
     },
@@ -522,9 +522,9 @@
       "question": "What quantization methods are supported for Mixtral models in vLLM?",
       "retrieved_sources": [
         {
-          "file_path": "data/raw/vllm-0.10.1/docs/models/supported_models.md",
-          "first_character_index": 0,
-          "last_character_index": 1144
+          "file_path": "data/raw/vllm-0.10.1/vllm/config/__init__.py",
+          "first_character_index": 48036,
+          "last_character_index": 48966
         }
       ]
     },
@@ -533,9 +533,9 @@
       "question": "How many bytes are allocated for the internal field in ncclUniqueId structure in vLLM's PyNCCL wrapper?",
       "retrieved_sources": [
         {
-          "file_path": "data/raw/vllm-0.10.1/docs/usage/troubleshooting.md",
-          "first_character_index": 12912,
-          "last_character_index": 14835
+          "file_path": "data/raw/vllm-0.10.1/vllm/third_party/pynvml.py",
+          "first_character_index": 50829,
+          "last_character_index": 52624
         }
       ]
     },
@@ -555,9 +555,9 @@
       "question": "What does the extract_tool_calls method in MistralToolParser return when the bot_token is not present in the model output?",
       "retrieved_sources": [
         {
-          "file_path": "data/raw/vllm-0.10.1/vllm/reasoning/qwen3_reasoning_parser.py",
-          "first_character_index": 4967,
-          "last_character_index": 6495
+          "file_path": "data/raw/vllm-0.10.1/vllm/entrypoints/openai/tool_parsers/mistral_tool_parser.py",
+          "first_character_index": 3441,
+          "last_character_index": 5282
         }
       ]
     },
@@ -566,9 +566,9 @@
       "question": "What happens when key is None in the CPU attention backend's reshape logic?",
       "retrieved_sources": [
         {
-          "file_path": "data/raw/vllm-0.10.1/tests/kernels/attention/test_encoder_decoder_attn.py",
-          "first_character_index": 28906,
-          "last_character_index": 30465
+          "file_path": "data/raw/vllm-0.10.1/vllm/attention/backends/flash_attn.py",
+          "first_character_index": 28419,
+          "last_character_index": 30174
         }
       ]
     },
@@ -610,9 +610,9 @@
       "question": "What are all possible values for the QuickReduceRegime enum in vLLM's distributed communication?",
       "retrieved_sources": [
         {
-          "file_path": "data/raw/vllm-0.10.1/docs/usage/security.md",
-          "first_character_index": 0,
-          "last_character_index": 1904
+          "file_path": "data/raw/vllm-0.10.1/vllm/distributed/device_communicators/quick_all_reduce.py",
+          "first_character_index": 108,
+          "last_character_index": 1061
         }
       ]
     },
@@ -654,9 +654,9 @@
       "question": "What happens when a reshape operation in vLLM's noop elimination has more than one -1 in the shape parameter?",
       "retrieved_sources": [
         {
-          "file_path": "data/raw/vllm-0.10.1/docs/design/torch_compile.md",
-          "first_character_index": 8106,
-          "last_character_index": 9763
+          "file_path": "data/raw/vllm-0.10.1/vllm/config/compilation.py",
+          "first_character_index": 2109,
+          "last_character_index": 4043
         }
       ]
     },
@@ -665,9 +665,9 @@
       "question": "What is the default value for the use_bitsandbytes_4bit attribute when it's not present on a parameter object in vLLM's linear layer?",
       "retrieved_sources": [
         {
-          "file_path": "data/raw/vllm-0.10.1/vllm/entrypoints/openai/tool_parsers/qwen3coder_tool_parser.py",
-          "first_character_index": 8104,
-          "last_character_index": 9547
+          "file_path": "data/raw/vllm-0.10.1/csrc/quantization/machete/Readme.md",
+          "first_character_index": 1289,
+          "last_character_index": 2671
         }
       ]
     },
@@ -676,9 +676,9 @@
       "question": "What conditions must be met for use_aiter_and_is_supported to be True in vLLM's FP8 quantization?",
       "retrieved_sources": [
         {
-          "file_path": "data/raw/vllm-0.10.1/vllm/benchmarks/datasets.py",
-          "first_character_index": 7959,
-          "last_character_index": 9156
+          "file_path": "data/raw/vllm-0.10.1/vllm/model_executor/layers/fused_moe/layer.py",
+          "first_character_index": 35265,
+          "last_character_index": 36653
         }
       ]
     },
@@ -687,9 +687,9 @@
       "question": "What are the supported spatial pooling modes in LlavaNextVideoPooler?",
       "retrieved_sources": [
         {
-          "file_path": "data/raw/vllm-0.10.1/docs/models/supported_models.md",
-          "first_character_index": 0,
-          "last_character_index": 1144
+          "file_path": "data/raw/vllm-0.10.1/vllm/model_executor/models/llava_next_video.py",
+          "first_character_index": 7381,
+          "last_character_index": 8742
         }
       ]
     },
@@ -698,9 +698,9 @@
       "question": "What is the default value for apply_router_weight_on_input parameter in the DeepGemm MoE kernel function call?",
       "retrieved_sources": [
         {
-          "file_path": "data/raw/vllm-0.10.1/docs/design/fused_moe_modular_kernel.md",
-          "first_character_index": 17058,
-          "last_character_index": 18259
+          "file_path": "data/raw/vllm-0.10.1/tests/tool_use/test_glm4_moe_tool_parser.py",
+          "first_character_index": 7191,
+          "last_character_index": 8544
         }
       ]
     },
@@ -720,9 +720,9 @@
       "question": "What is the default value of inputs_embeds parameter in DeepSeek model's forward method?",
       "retrieved_sources": [
         {
-          "file_path": "data/raw/vllm-0.10.1/vllm/model_executor/layers/quantization/base_config.py",
-          "first_character_index": 3999,
-          "last_character_index": 5770
+          "file_path": "data/raw/vllm-0.10.1/vllm/config/__init__.py",
+          "first_character_index": 87917,
+          "last_character_index": 89525
         }
       ]
     },
@@ -753,9 +753,9 @@
       "question": "What are the shard_id values used in the stacked_params_mapping for gate_up_proj in vLLM's step3_text model?",
       "retrieved_sources": [
         {
-          "file_path": "data/raw/vllm-0.10.1/vllm/model_executor/models/glm4_1v.py",
-          "first_character_index": 28824,
-          "last_character_index": 30121
+          "file_path": "data/raw/vllm-0.10.1/vllm/model_executor/models/qwen3_moe.py",
+          "first_character_index": 18653,
+          "last_character_index": 20558
         }
       ]
     },
@@ -797,9 +797,9 @@
       "question": "What are some of the test model names used in vLLM's test_utils.py for testing different model types and quantization methods?",
       "retrieved_sources": [
         {
-          "file_path": "data/raw/vllm-0.10.1/docs/features/quantization/supported_hardware.md",
-          "first_character_index": 2059,
-          "last_character_index": 2697
+          "file_path": "data/raw/vllm-0.10.1/tests/kernels/quantization/test_machete_mm.py",
+          "first_character_index": 107,
+          "last_character_index": 2007
         }
       ]
     },
@@ -808,9 +808,9 @@
       "question": "What is the default value of global_num_experts parameter in the forward_xpu method of vLLM's fused MOE layer?",
       "retrieved_sources": [
         {
-          "file_path": "data/raw/vllm-0.10.1/vllm/model_executor/layers/quantization/base_config.py",
-          "first_character_index": 3999,
-          "last_character_index": 5770
+          "file_path": "data/raw/vllm-0.10.1/docs/design/fused_moe_modular_kernel.md",
+          "first_character_index": 11924,
+          "last_character_index": 13839
         }
       ]
     },
@@ -842,8 +842,8 @@
       "retrieved_sources": [
         {
           "file_path": "data/raw/vllm-0.10.1/vllm/attention/ops/triton_unified_attention.py",
-          "first_character_index": 18049,
-          "last_character_index": 19616
+          "first_character_index": 8483,
+          "last_character_index": 10118
         }
       ]
     },
@@ -863,9 +863,9 @@
       "question": "What is the default lora_int_id value when lora_request is None in vLLM's sequence?",
       "retrieved_sources": [
         {
-          "file_path": "data/raw/vllm-0.10.1/vllm/entrypoints/openai/serving_responses.py",
-          "first_character_index": 8405,
-          "last_character_index": 10231
+          "file_path": "data/raw/vllm-0.10.1/tests/test_cache_block_hashing.py",
+          "first_character_index": 1716,
+          "last_character_index": 3451
         }
       ]
     },
@@ -907,9 +907,9 @@
       "question": "What parameter value is set for requires_grad when creating Parameter objects in _load_weights_from_qkv_linear method?",
       "retrieved_sources": [
         {
-          "file_path": "data/raw/vllm-0.10.1/vllm/distributed/tpu_distributed_utils.py",
-          "first_character_index": 2425,
-          "last_character_index": 4003
+          "file_path": "data/raw/vllm-0.10.1/vllm/model_executor/layers/quantization/compressed_tensors/compressed_tensors_moe.py",
+          "first_character_index": 8514,
+          "last_character_index": 10333
         }
       ]
     },
@@ -962,9 +962,9 @@
       "question": "What is the default value of the bias parameter in the __init__ method of vLLM's mllama model convolution class?",
       "retrieved_sources": [
         {
-          "file_path": "data/raw/vllm-0.10.1/vllm/model_executor/layers/quantization/base_config.py",
-          "first_character_index": 3999,
-          "last_character_index": 5770
+          "file_path": "data/raw/vllm-0.10.1/tests/models/multimodal/generation/test_mllama.py",
+          "first_character_index": 1680,
+          "last_character_index": 3158
         }
       ]
     },
@@ -1006,9 +1006,9 @@
       "question": "What does the simple_buffer module return when tokens_recver is None in the KV lookup buffer?",
       "retrieved_sources": [
         {
-          "file_path": "data/raw/vllm-0.10.1/vllm/distributed/kv_transfer/kv_lookup_buffer/base.py",
-          "first_character_index": 1157,
-          "last_character_index": 2892
+          "file_path": "data/raw/vllm-0.10.1/vllm/distributed/kv_transfer/kv_lookup_buffer/simple_buffer.py",
+          "first_character_index": 832,
+          "last_character_index": 2603
         }
       ]
     },
@@ -1039,9 +1039,9 @@
       "question": "What condition prevents tensors from being moved to device in FlashInfer attention backend's prepare method?",
       "retrieved_sources": [
         {
-          "file_path": "data/raw/vllm-0.10.1/benchmarks/kernels/benchmark_lora.py",
-          "first_character_index": 10259,
-          "last_character_index": 12255
+          "file_path": "data/raw/vllm-0.10.1/tests/v1/attention/test_attention_backends.py",
+          "first_character_index": 7503,
+          "last_character_index": 8842
         }
       ]
     },
@@ -1050,9 +1050,9 @@
       "question": "What's the default value of the gpu parameter in vLLM's get_max_shared_memory_bytes function?",
       "retrieved_sources": [
         {
-          "file_path": "data/raw/vllm-0.10.1/vllm/config/cache.py",
-          "first_character_index": 1251,
-          "last_character_index": 3210
+          "file_path": "data/raw/vllm-0.10.1/vllm/entrypoints/openai/tool_parsers/qwen3coder_tool_parser.py",
+          "first_character_index": 4436,
+          "last_character_index": 6123
         }
       ]
     },
