@@ -401,16 +401,10 @@ class IndexingPipeline:
 
 
     def tokenize_py_chunk(self, code: str) -> list[str]:
-        terms = re.findall(
+        return re.findall(
             r"[a-zA-Z_][a-zA-Z0-9_]*(?:\.[a-zA-Z_][a-zA-Z0-9_]*)*|[0-9]+(?:\.[0-9]+)?",
             code.lower()
         )
-
-        for piece in terms.copy():
-            if "." in piece or "_" in piece:
-                terms.extend(part for part in re.split(r"[._]", piece) if part)
-
-        return terms
 
 
     def save_data(self) -> None:
@@ -444,6 +438,9 @@ class IndexingPipeline:
             self.documents = (
                 markdown_chunker.documents + code_chunker.documents
             )
+
+            if not self.documents:
+                raise Exception("Zero Chunk, documents List is empty")
 
             #calculation statics for each doc
             for doc in self.documents:
