@@ -1,3 +1,4 @@
+import json
 from src.indexing import IndexingPipeline
 from src.searching import Searching
 from src.searching import DatasetSearching
@@ -6,7 +7,15 @@ from src.searching import DatasetSearching
 class Pipeline:
 
     def __init__(self):
-        pass
+        self.filepath = "./data/processed/results_indexed_docs.json"
+
+
+    def get_indexed_data(self) -> dict:
+        try:
+            with open(self.filepath, "r", encoding="utf-8") as f:
+                return json.load(f)
+        except Exception as err:
+            print(f"ERROR: {err}")
 
 
     def index(self, max_chunk_size: int = 2000):
@@ -15,7 +24,8 @@ class Pipeline:
 
 
     def search(self, query: str, k: int = 5):
-        searching = Searching(query, k)
+        index_data = self.get_indexed_data()
+        searching = Searching(index_data, query, k)
         top_docs = searching.simulate()
 
         i = 1
@@ -25,5 +35,6 @@ class Pipeline:
 
 
     def search_dataset(self, dataset_path: str, k: int, save_directory: str):
-        searching = DatasetSearching(dataset_path, k, save_directory)
+        index_data = self.get_indexed_data()
+        searching = DatasetSearching(index_data, dataset_path, k, save_directory)
         searching.simulate()

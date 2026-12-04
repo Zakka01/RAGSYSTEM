@@ -4,11 +4,9 @@ from src.models.config import SearchParams,MinimalSource, MinimalSearchResults, 
 
 class Searching:
 
-    def __init__(self, query: str, top_k: int):
+    def __init__(self, indexed_data: dict, query: str, top_k: int):
         self.config = SearchParams(query=query, top_k=top_k)
-
-        self.indexed_data = {}
-        self.filepath = "./data/processed/results_indexed_docs.json"
+        self.indexed_data = indexed_data
 
         self.k1 = 1.2
         self.b = 0.75
@@ -16,15 +14,10 @@ class Searching:
         self.documents_scores = []
 
 
-    def get_indexed_data(self) -> dict:
-        try:
-            with open(self.filepath, "r", encoding="utf-8") as f:
-                return json.load(f)
-        except Exception as err:
-            print(f"ERROR: {err}")
-
-
     def tokenize(self, chunk: str) -> list[str]:
+        STOP_WORDS = {"the", "a", "an", "is", "are", "to", "of", "in", "how",
+              "what", "do", "does", "can", "i", "it", "for", "and", "or", "with"}
+
         terms = re.findall(
             r"[a-zA-Z_][a-zA-Z0-9_]*(?:\.[a-zA-Z_][a-zA-Z0-9_]*)*|[0-9]+(?:\.[0-9]+)?",
             chunk.lower()
@@ -34,7 +27,7 @@ class Searching:
             if "." in piece or "_" in piece:
                 terms.extend(part for part in re.split(r"[._]", piece) if part)
 
-        return terms
+        return [t for t in terms if t not in STOP_WORDS]
 
 
     def calculate_document_score_bm25(self,
@@ -64,11 +57,8 @@ class Searching:
 
 
     def simulate(self) -> list:
-        self.indexed_data = self.get_indexed_data()
 
         tokenized_query = self.tokenize(self.config.query)
-
-        print("\n", tokenized_query, "\n")
 
         documents_statics = self.indexed_data.get("documents_statics", [])
         vocabs = self.indexed_data.get("vocab_statics", {})
@@ -77,7 +67,7 @@ class Searching:
 
         for doc in documents_statics:
             total_doc_scores = []
-            for term in tokenized_query:
+            for term in set(tokenized_query):
                 term_frequency = doc["TF_each_word"].get(term, 0)
                 idf = vocabs.get(term, {}).get("idf", 0)
                 score = self.calculate_document_score_bm25(term_frequency, idf, avg_docs_length, doc["document_length"])
@@ -98,15 +88,19 @@ class Searching:
 
 class DatasetSearching:
 
-    def __init__(self, dataset_path: str, top_k: int, save_directory: str):
+    def __init__(self, indexed_data: dict, dataset_path: str, top_k: int, save_directory: str):
+        self.indexed_data = indexed_data
         self.dataset_path = dataset_path
         self.top_k = top_k
         self.save_directory = save_directory
 
 
     def load_dataset(self) -> dict:
-        with open(self.dataset_path, "r", encoding="utf-8") as f:
-            dataset = json.load(f)
+        try:
+            with open(self.dataset_path, "r", encoding="utf-8") as f:
+                dataset = json.load(f)
+        except Exception as e:
+            print("ON LOADING DATASET")
 
         return dataset
 
@@ -125,7 +119,7 @@ class DatasetSearching:
                 question_id = query.question_id
                 question = query.question
 
-                search_engine = Searching(question, self.top_k)
+                search_engine = Searching(self.indexed_data, question, self.top_k)
                 top_docs = search_engine.simulate()
 
                 retrieved_srcs = []

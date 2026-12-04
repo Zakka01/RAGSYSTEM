@@ -51,10 +51,9 @@ class MarkdownChunker:
                 with open(file, "r") as f:
                     content = f.read()
                     self.split(file, content)
+            self.validate_documents()
         except Exception as err:
             print(f"ERROR: {err}")
-
-            self.validate_documents()
 
 
     def split(self, file: str, content: str):
@@ -83,139 +82,6 @@ class MarkdownChunker:
 
             elif doc.page_content.strip() == "":
                 self.documents.remove(doc)
-
-
-
-# class CodeChunker:
-
-#     def __init__(self, config: IndexConfig, py_files: list) -> None:
-#         self.config: IndexConfig = config
-#         self.files: list = py_files
-#         self.documents: list = []
-#         self.initv_docs = []
-
-#         self.python_code_splitter: PythonCodeTextSplitter = PythonCodeTextSplitter(
-#             chunk_size=config.max_chunk_size,
-#             chunk_overlap=0,
-#             add_start_index=True
-#         )
-
-
-#     def fallback_splitter(self, long_chunk, file, first_index):
-#         documents = self.python_code_splitter.create_documents(
-#             [long_chunk],
-#             metadatas=[{"file_path": file}]
-#         )
-
-#         for doc in documents:
-#             start_idx = first_index + doc.metadata["start_index"]
-#             end_idx = start_idx + len(doc.page_content)
-#             doc.metadata = {
-#                 "file_path": file,
-#                 "first_character_index": start_idx,
-#                 "last_character_index": end_idx
-#             }
-#             self.initv_docs.append(doc)
-
-
-#     def merge_small_docs(self, file, content):
-#         saved_chunk = ""
-#         first_index = None
-#         last_index = None
-
-#         for doc in self.initv_docs:
-#             start = doc.metadata["first_character_index"]
-#             end = doc.metadata["last_character_index"]
-
-#             if first_index is None:
-#                 first_index = start
-
-#             candidate = content[first_index:end]
-
-#             if len(candidate) > self.config.max_chunk_size:
-#                 if saved_chunk:
-#                     self.documents.append(Document(
-#                         page_content=saved_chunk,
-#                         metadata={
-#                             "file_path": file,
-#                             "first_character_index": first_index,
-#                             "last_character_index": last_index,
-#                         }
-#                     ))
-
-#                 first_index = start
-
-#             saved_chunk = content[first_index:end]
-#             last_index = end
-
-#         if saved_chunk:
-#             self.documents.append(Document(
-#                 page_content=saved_chunk,
-#                 metadata={
-#                     "file_path": file,
-#                     "first_character_index": first_index,
-#                     "last_character_index": last_index,
-#                 }
-#             ))
-               
-                
-#     def get_lines_offsets(self, content) -> list:
-#         lines = content.splitlines(keepends=True)
-
-#         line_offsets = []
-#         current_offset = 0
-
-#         for line in lines:
-#             line_offsets.append(current_offset)
-#             current_offset += len(line)
-
-#         return line_offsets
-
-
-#     def process_node(self, node, content, line_offsets, file) -> None:
-#         chunk = ast.get_source_segment(content, node)
-
-#         first_index = line_offsets[node.lineno - 1] + node.col_offset
-#         end_index = first_index + len(chunk)
-#         metadata = {
-#             "file_path": file,
-#             "first_character_index": first_index,
-#             "last_character_index": end_index,
-#         }
-
-#         if len(chunk) <= self.config.max_chunk_size:
-#             self.initv_docs.append(Document(page_content=chunk, metadata=metadata))
-#             return
-
-#         # fallback splitter 
-#         self.fallback_splitter(
-#             long_chunk=chunk,
-#             file=file,
-#             first_index=first_index
-#         )
-
-
-#     def extract_code(self, file: str, content: str):
-#         tree = ast.parse(content)
-#         line_offsets = self.get_lines_offsets(content)
-
-#         for node in tree.body:
-#             self.process_node(node, content, line_offsets, file)
-
-#         self.merge_small_docs(file, content)
-
-
-#     def prepare_documents(self) -> None:
-#         try:
-
-#             for file in self.files:
-#                 with open(file, "r") as f:
-#                     content = f.read()
-#                     self.extract_code(file, content)
-#                     self.initv_docs = []
-
-#         except Exception as err:
-#             print(f"ERROR: {err}")
 
 
 class CodeChunker:
@@ -266,10 +132,10 @@ class CodeChunker:
                 with open(file, "r") as f:
                     content = f.read()
                     self.split(file, content)
+            self.validate_documents()
         except Exception as err:
             print(f"ERROR: {err}")
 
-        self.validate_documents()
 
 
     def split(self, file: str, content: str):
@@ -311,6 +177,10 @@ class CodeChunker:
             print(f"ERROR: {err}")
 
 
+
+
+
+
 class IndexingPipeline:
     
     def __init__(self, max_chunk_size):
@@ -338,7 +208,6 @@ class IndexingPipeline:
 
                 elif file.endswith(".md"):
                     self.md_files.append(os.path.join(dir_path, file))
-
 
 
     def get_avg_doc_length(self) -> float | int:
@@ -390,21 +259,17 @@ class IndexingPipeline:
         self.global_statics["avg_docs_length"] = self.get_avg_doc_length()
 
 
-    def tokenize_md_chunk(self, chunk: str) -> list[str]:
-        terms = re.findall(r"\b[a-zA-Z0-9_'.]+\b", chunk.lower())
-        
+    def tokenize_chunk(self, text: str) -> list[str]:
+        terms = re.findall(
+            r"[a-zA-Z_][a-zA-Z0-9_]*(?:\.[a-zA-Z_][a-zA-Z0-9_]*)*|[0-9]+(?:\.[0-9]+)?",
+            text.lower()
+        )
+
         for piece in terms.copy():
             if "." in piece or "_" in piece:
                 terms.extend(part for part in re.split(r"[._]", piece) if part)
 
         return terms
-
-
-    def tokenize_py_chunk(self, code: str) -> list[str]:
-        return re.findall(
-            r"[a-zA-Z_][a-zA-Z0-9_]*(?:\.[a-zA-Z_][a-zA-Z0-9_]*)*|[0-9]+(?:\.[0-9]+)?",
-            code.lower()
-        )
 
 
     def save_data(self) -> None:
@@ -445,12 +310,7 @@ class IndexingPipeline:
             #calculation statics for each doc
             for doc in self.documents:
                 # tokenize the chunk ( pieces )
-                if (doc.metadata["file_path"]).endswith(".md"):
-                    pieces = self.tokenize_md_chunk(doc.page_content)
-                elif (doc.metadata["file_path"]).endswith(".py"):
-                    pieces = self.tokenize_py_chunk(doc.page_content)
-
-                pieces = [piece.lower() for piece in pieces]
+                pieces = self.tokenize_chunk(doc.page_content)
 
                 # statics about each doc & terms frequency (TF)
                 self.get_documents_statics(doc, pieces)
