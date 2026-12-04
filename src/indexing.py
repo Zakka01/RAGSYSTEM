@@ -196,7 +196,7 @@ class IndexingPipeline:
         self.documents_statics = []
         self.global_statics = {}
 
-        self.filepath = "./data/processed/results_indexed_docs.json"
+        self.filepath = "./data/processed/results_indexed_data.json"
 
 
     def load_files(self) -> None:

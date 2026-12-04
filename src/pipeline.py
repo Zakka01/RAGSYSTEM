@@ -7,7 +7,7 @@ from src.searching import DatasetSearching
 class Pipeline:
 
     def __init__(self):
-        self.filepath = "./data/processed/results_indexed_docs.json"
+        self.filepath = "./data/processed/results_indexed_data.json"
 
 
     def get_indexed_data(self) -> dict:
