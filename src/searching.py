@@ -9,7 +9,7 @@ class Searching:
         self.indexed_data = indexed_data
 
         self.k1 = 1.2
-        self.b = 0.75
+        self.b = 1
 
         self.documents_scores = []
 
@@ -30,14 +30,19 @@ class Searching:
         return [t for t in terms if t not in STOP_WORDS]
 
 
-    def calculate_document_score_bm25(self,
-                                      term_frequency: float,
-                                      term_idf: float,
-                                      avg_docs_length: float,
-                                      doc_length: int) -> float | int:
+    def term_in_document_score_bm25(
+            self,
+            tf: float,
+            idf: float,
+            avg_docs_length: float,
+            doc_length: int) -> float | int:
 
-        score = term_idf * ((term_frequency * (self.k1 + 1)) / (term_frequency + self.k1 * (1 - self.b + self.b * (doc_length / avg_docs_length))))
-        return score
+        k1, b = self.k1, self.b
+
+        length_norm = 1 - b + b * (doc_length / avg_docs_length)
+        tf_part = (tf * (k1 + 1)) / (tf + k1 * length_norm)
+
+        return idf * tf_part
 
 
     def ranking_documents(self):
@@ -60,25 +65,25 @@ class Searching:
 
         tokenized_query = self.tokenize(self.config.query)
 
+        # GET certain DATA from index_data to work on 
         documents_statics = self.indexed_data.get("documents_statics", [])
         vocabs = self.indexed_data.get("vocab_statics", {})
         global_statics = self.indexed_data.get("global_statics", {})
         avg_docs_length = global_statics.get("avg_docs_length", 0)
 
         for doc in documents_statics:
-            total_doc_scores = []
-            for term in set(tokenized_query):
-                term_frequency = doc["TF_each_word"].get(term, 0)
-                idf = vocabs.get(term, {}).get("idf", 0)
-                score = self.calculate_document_score_bm25(term_frequency, idf, avg_docs_length, doc["document_length"])
-                total_doc_scores.append(score)
+            total_doc_score = 0
+            for query_term in set(tokenized_query):
+                term_frequency = doc["TF_each_word"].get(query_term, 0)
+                idf = vocabs.get(query_term, {}).get("idf", 0)
+                total_doc_score += self.term_in_document_score_bm25(term_frequency, idf, avg_docs_length, doc["document_length"])
 
             self.documents_scores.append({
                 "file_path": doc["metadata"]["file_path"],
                 "document": doc["document"],
                 "first_character_index": doc["metadata"]["first_character_index"],
                 "last_character_index": doc["metadata"]["last_character_index"],
-                "score": sum(total_doc_scores)
+                "score": total_doc_score
             })
 
         top_docs = self.ranking_documents()

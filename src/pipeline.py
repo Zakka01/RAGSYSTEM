@@ -14,8 +14,10 @@ class Pipeline:
         try:
             with open(self.filepath, "r", encoding="utf-8") as f:
                 return json.load(f)
-        except Exception as err:
-            print(f"ERROR: {err}")
+        except Exception as e:
+            print(f"ERROR: Issue while fetching data from '{self.filepath}': {e}")
+            exit(1)
+
 
 
     def index(self, max_chunk_size: int = 2000):

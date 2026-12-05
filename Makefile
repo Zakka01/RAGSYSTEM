@@ -14,6 +14,9 @@ clean:
 	find . -type d -name ".mypy_cache" -exec rm -rf {} +
 	find . -type f -name "*.pyc" -delete
 
+	find data/processed -type f -name "*.json" -delete
+	find data/output/search_results/* -type f -name "*.json" -delete
+
 lint:
 	flake8 .
 	mypy . --warn-return-any --warn-unused-ignores --ignore-missing-imports --disallow-untyped-defs --check-untyped-defs

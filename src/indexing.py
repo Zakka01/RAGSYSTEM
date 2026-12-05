@@ -1,4 +1,4 @@
-import math, re, json, os, ast, io, tokenize
+import math, re, json, os
 from collections import defaultdict
 from src.models.config import IndexConfig
 from langchain_core.documents import Document
@@ -22,9 +22,9 @@ class MarkdownChunker:
 
     def slicing_fallback(self, doc: Document) -> None:
         content = doc.page_content
+        file = metadata["file_path"]
         metadata = doc.metadata
         orginal_start_index = metadata["start_index"]
-        file = metadata["file_path"]
 
         for i in range(0, len(content), self.config.max_chunk_size):
             part = content[i:i + self.config.max_chunk_size]
@@ -137,7 +137,6 @@ class CodeChunker:
             print(f"ERROR: {err}")
 
 
-
     def split(self, file: str, content: str):
         try:
             documents = self.code_splitter.create_documents(
@@ -211,15 +210,15 @@ class IndexingPipeline:
 
 
     def get_avg_doc_length(self) -> float | int:
-        counter = 0
-
-        for doc in self.documents_statics:
-            counter += doc["document_length"]
+        total_docs_length = 0
 
         if len(self.documents) == 0:
             return 0
 
-        return round(counter/len(self.documents), 3)
+        for doc in self.documents_statics:
+            total_docs_length += doc["document_length"]
+
+        return round(total_docs_length / len(self.documents), 3)
 
 
     def get_term_frequency(self, pieces) -> dict:
@@ -240,17 +239,23 @@ class IndexingPipeline:
         })
 
 
-    def calculate_document_frequency(self, doc: Document, pieces: list[str]) -> None:
+    def calculate_document_frequency(self, pieces: list[str]) -> None:
         for piece in set(pieces):
             self.vocab_statics.setdefault(piece, {"df": 0})["df"] += 1
 
 
     def calculate_inverse_df(self, term: str) -> None:
-        term_df = self.vocab_statics[term]["df"]
-        N = len(self.documents)
-        fraction = 1 + (N - term_df + 0.5) / (term_df + 0.5)
-        result = math.log(fraction)
+        """ 
+            IDF - Score that measures rarity 
+            How uncommon a word is across
+            a whole collection of documents
+        """
 
+        term_df = self.vocab_statics[term]["df"]
+        number_of_docs = len(self.documents)
+        fraction = 1 + (number_of_docs - term_df + 0.5) / (term_df + 0.5)
+
+        result = math.log(fraction)
         self.vocab_statics[term]["idf"] = result
 
 
@@ -279,10 +284,16 @@ class IndexingPipeline:
             "vocab_statics": self.vocab_statics
         }
 
-        os.makedirs(os.path.dirname(self.filepath), exist_ok=True)
+        try:
+            os.makedirs(os.path.dirname(self.filepath), exist_ok=True)
 
-        with open(self.filepath, "w", encoding="utf-8") as f:
-            json.dump(data, f, indent=2)
+            with open(self.filepath, "w", encoding="utf-8") as f:
+                json.dump(data, f, indent=2)
+
+        except Exception as e:
+            print(f"ERROR: Issue while saving data to '{self.filepath}': {e}")
+            exit(1)
+
 
         print("Ingestion complete! Indices saved under data/processed/")
 
@@ -305,7 +316,7 @@ class IndexingPipeline:
             )
 
             if not self.documents:
-                raise Exception("Zero Chunk, documents List is empty")
+                raise Exception("No Document to Index, Documents List is empty")
 
             #calculation statics for each doc
             for doc in self.documents:
@@ -316,7 +327,7 @@ class IndexingPipeline:
                 self.get_documents_statics(doc, pieces)
 
                 #calculate document frequency (DF) 
-                self.calculate_document_frequency(doc, pieces)
+                self.calculate_document_frequency(pieces)
 
             # calcute inverse document frequency (IDF)
             for term in self.vocab_statics:
