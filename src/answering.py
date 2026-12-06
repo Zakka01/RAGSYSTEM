@@ -1,4 +1,3 @@
-
 import torch
 from transformers import AutoModelForCausalLM, AutoTokenizer
 
@@ -29,6 +28,7 @@ class Small_LLM_Model:
 
     def decode(self, ids):
         return self._tokenizer.decode(ids, skip_special_tokens=True)
+
 
 
 class AnswerGeneration:
