@@ -2,6 +2,7 @@ import json
 from src.indexing import IndexingPipeline
 from src.searching import Searching
 from src.searching import DatasetSearching
+from src.answering import AnswerGeneration
 
 
 class Pipeline:
@@ -40,3 +41,7 @@ class Pipeline:
         index_data = self.get_indexed_data()
         searching = DatasetSearching(index_data, dataset_path, k, save_directory)
         searching.simulate()
+
+
+    def answer(self, query: str, k: int = 5):
+        answering = AnswerGeneration()

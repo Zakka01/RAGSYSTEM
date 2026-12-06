@@ -5,5 +5,5 @@ if __name__ == "__main__":
         fire.parser.DefaultParseValue = lambda value: value
         try:
                 fire.Fire(Pipeline)
-        except Exception:
-                print(f"ERROR: Check your CLI Arguments")
+        except Exception as e:
+                print(f"ERROR: Unexpected error {e}")

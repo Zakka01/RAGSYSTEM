@@ -266,9 +266,11 @@ class IndexingPipeline:
 
     def tokenize_chunk(self, text: str) -> list[str]:
         terms = re.findall(
-            r"[a-zA-Z_][a-zA-Z0-9_]*(?:\.[a-zA-Z_][a-zA-Z0-9_]*)*|[0-9]+(?:\.[0-9]+)?",
+            r"[a-zA-Z_][a-zA-Z0-9_]*(?:\.[a-zA-Z_][a-zA-Z0-9_]*)* | [0-9]+(?:\.[0-9]+)?",
             text.lower()
         )
+
+        # hello its me model_join in the file nice_model.json
 
         for piece in terms.copy():
             if "." in piece or "_" in piece:
@@ -300,7 +302,6 @@ class IndexingPipeline:
 
     def simulate(self) -> None:
         try:
-
             config = IndexConfig(max_chunk_size=self.max_chunk_size)
 
             self.load_files()

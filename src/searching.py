@@ -9,7 +9,7 @@ class Searching:
         self.indexed_data = indexed_data
 
         self.k1 = 1.2
-        self.b = 1
+        self.b = 0.75
 
         self.documents_scores = []
 
@@ -34,12 +34,18 @@ class Searching:
             self,
             tf: float,
             idf: float,
-            avg_docs_length: float,
-            doc_length: int) -> float | int:
+            avgdl: float,
+            D: int) -> float | int:
+
+        """
+            Score of one term in one document,
+            IDF (how rare the term is),
+            tf_part (how well this doc matches it)
+        """
 
         k1, b = self.k1, self.b
 
-        length_norm = 1 - b + b * (doc_length / avg_docs_length)
+        length_norm = 1 - b + b * (D / avgdl)
         tf_part = (tf * (k1 + 1)) / (tf + k1 * length_norm)
 
         return idf * tf_part
@@ -93,7 +99,11 @@ class Searching:
 
 class DatasetSearching:
 
-    def __init__(self, indexed_data: dict, dataset_path: str, top_k: int, save_directory: str):
+    def __init__(self, indexed_data: dict,
+                 dataset_path: str,
+                 top_k: int,
+                 save_directory: str):
+
         self.indexed_data = indexed_data
         self.dataset_path = dataset_path
         self.top_k = top_k
@@ -105,9 +115,20 @@ class DatasetSearching:
             with open(self.dataset_path, "r", encoding="utf-8") as f:
                 dataset = json.load(f)
         except Exception as e:
-            print("ON LOADING DATASET")
+            print(f"ERROR: Issue while fetching data from '{self.dataset_path}': {e}")
+            exit(1)
 
         return dataset
+
+
+    def save_results(self, final: dict) -> None:
+        os.makedirs(self.save_directory, exist_ok=True)
+        file_name = os.path.basename(self.dataset_path)
+        file_path = os.path.join(self.save_directory, file_name)
+
+        with open(file_path, "w", encoding="utf-8") as f:
+            json.dump(final, f, indent=2)
+        print(f"Result Saved to {file_path}")
 
 
     def simulate(self) -> None:
@@ -149,14 +170,7 @@ class DatasetSearching:
             )
 
             final = student_search_results.model_dump()
-
-            os.makedirs(self.save_directory, exist_ok=True)
-            file_name = os.path.basename(self.dataset_path)
-            file_path = os.path.join(self.save_directory, file_name)
-
-            with open(file_path, "w", encoding="utf-8") as f:
-                json.dump(final, f, indent=2)
-                print(f"Result Saved to {file_path}")
+            self.save_results(final)
 
         except Exception as err:
             print(f"ERROR: {err}")
