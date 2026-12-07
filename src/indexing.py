@@ -3,6 +3,7 @@ from collections import defaultdict
 from src.models.config import IndexConfig
 from langchain_core.documents import Document
 from langchain_text_splitters import MarkdownTextSplitter, PythonCodeTextSplitter
+from src.helpers import tokenize
 
 
 
@@ -197,6 +198,10 @@ class IndexingPipeline:
 
         self.filepath = "./data/processed/results_indexed_data.json"
 
+        self.IMPORT_RE = re.compile(
+            r"^[ \t]*(?:from[ \t]+\S+[ \t]+)?import[ \t]+(?:\([^)]*\)|[^\n]*)",
+            re.MULTILINE,
+        )
 
     def load_files(self) -> None:
         for dir_path, dir_names, file_names in os.walk(self.root_dir):
@@ -270,8 +275,6 @@ class IndexingPipeline:
             text.lower()
         )
 
-        # hello its me model_join in the file nice_model.json
-
         for piece in terms.copy():
             if "." in piece or "_" in piece:
                 terms.extend(part for part in re.split(r"[._]", piece) if part)
@@ -321,13 +324,18 @@ class IndexingPipeline:
 
             #calculation statics for each doc
             for doc in self.documents:
+
                 # tokenize the chunk ( pieces )
-                pieces = self.tokenize_chunk(doc.page_content)
+                filepath = doc.metadata["file_path"]
+                text = doc.page_content
+                if filepath.endswith(".py"):
+                    text = self.IMPORT_RE.sub("", text)
 
-                # statics about each doc & terms frequency (TF)
+                name = os.path.splitext(os.path.basename(filepath))[0]
+                pieces = tokenize(text) + tokenize(name)
+
+                # statics about each doc & terms frequency (TF) and document frequency 
                 self.get_documents_statics(doc, pieces)
-
-                #calculate document frequency (DF) 
                 self.calculate_document_frequency(pieces)
 
             # calcute inverse document frequency (IDF)

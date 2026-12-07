@@ -1,6 +1,6 @@
 import json, re, os
 from src.models.config import SearchParams,MinimalSource, MinimalSearchResults, StudentSearchResults, RagDataset
-
+from src.helpers import tokenize
 
 class Searching:
 
@@ -12,6 +12,9 @@ class Searching:
         self.b = 0.75
 
         self.documents_scores = []
+
+        self.STOP_WORDS = {"the", "a", "an", "is", "are", "to", "of", "in", "how",
+              "what", "do", "does", "can", "i", "it", "for", "and", "or", "with"}
 
 
     def tokenize(self, chunk: str) -> list[str]:
@@ -59,7 +62,6 @@ class Searching:
         for doc in top_docs:
             filtered_top_docs.append({
                 "file_path": doc["file_path"],
-                "content": doc["document"],
                 "first_character_index": doc["first_character_index"],
                 "last_character_index": doc["last_character_index"]
             })
@@ -69,7 +71,8 @@ class Searching:
 
     def simulate(self) -> list:
 
-        tokenized_query = self.tokenize(self.config.query)
+        tokenized_query = [t for t in tokenize(self.config.query)
+                            if t not in self.STOP_WORDS]
 
         # GET certain DATA from index_data to work on 
         documents_statics = self.indexed_data.get("documents_statics", [])
